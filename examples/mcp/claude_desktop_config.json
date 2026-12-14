@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "heyruby-studio": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://platform.heyruby.studio/mcp",
+        "--header",
+        "Authorization:${HEYRUBY_AUTH}"
+      ],
+      "env": {
+        "HEYRUBY_AUTH": "Bearer YOUR_API_KEY"
+      }
+    }
+  }
+}

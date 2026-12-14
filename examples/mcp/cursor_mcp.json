@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "heyruby-studio": {
+      "url": "https://platform.heyruby.studio/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY"
+      }
+    }
+  }
+}
