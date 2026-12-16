@@ -8,6 +8,7 @@
   "scripts": {
     "generate": "tsx text_to_video_seedance.ts",
     "poll": "tsx poll_result.ts",
+    "upscale": "tsx video_upscaler.ts",
     "typecheck": "tsc --noEmit"
   },
   "engines": {

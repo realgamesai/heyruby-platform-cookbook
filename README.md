@@ -69,6 +69,25 @@ console.log((await (await fetch(`${BASE}/requests/${request_id}`, { headers })).
 
 The full, error-handling versions are in [`examples/`](examples/).
 
+## Video Upscaler
+
+Upscale any video to 720p, 1080p, 2K or 4K with Topaz Labs models (Proteus, Starlight 2.7, Starlight Fast 3, Starlight Precise 2.6, Astra 2, Theia Detail, Theia Fidelity, Nyx). Audio is kept from the source. It is an app, so it uses `/apps/video-upscaler` instead of `/models/{model_id}/requests`:
+
+- `GET /apps/video-upscaler`: models, limits and rules (no key needed).
+- `POST /apps/video-upscaler/quote`: exact price, free. Body: `video_url` (public https mp4, mov or webm, up to 50 MB) **or** `request_id` (one of your own completed video requests), plus `model` (default `TopazProteus`), `resolution` (`720p`, `1080p`, `2k`, `4k`; default `1080p`, never below the source) and, for `TopazAstra2` only, `prompt` (up to 500 characters).
+- `POST /apps/video-upscaler/requests`: same body plus optional `max_credits`; answers `202` with `request_id`. Poll `/requests/{request_id}/status`, read `output.video.url` from `/requests/{request_id}` exactly like the other models.
+- Limits: 1 to 120 s, source up to 3840x2160 and 30 fps, at least 128 px on the short edge; `TopazNyx` upscales at most 2x.
+
+```bash
+BASE=https://platform.heyruby.studio
+curl -sS -X POST "$BASE/apps/video-upscaler/quote" \
+  -H "Authorization: Key $HEYRUBY_API_KEY" -H "Content-Type: application/json" \
+  -d '{"video_url":"https://example.com/clip.mp4","model":"TopazProteus","resolution":"1080p"}'
+# -> {"credits":83,"model":"video-upscaler",...}
+```
+
+Full examples: [Python](examples/python/video_upscaler.py), [TypeScript](examples/typescript/video_upscaler.ts). In MCP clients call the `upscale_video` tool (see [examples/mcp/README.md](examples/mcp/README.md)). Docs: https://platform.heyruby.studio/docs/video-upscaler
+
 ## Models (verified against the live catalog)
 
 Model ids are `vendor/model`. Use `GET /models` for the live catalog (ids, resolutions, durations, aspect ratios, limits). Highlights:
@@ -91,8 +110,9 @@ Prices change; see https://platform.heyruby.studio/pricing or call `POST /quote`
 |---|---|
 | `examples/python/text_to_video_seedance.py` | Submit, poll and print the video URL (Seedance 2.5) |
 | `examples/python/image_to_video.py` | Animate a still image (`first_frame` input) |
+| `examples/python/video_upscaler.py` | Upscale a video to 720p, 1080p, 2K or 4K with the Video Upscaler app (quote, submit, poll) |
 | `examples/python/webhook_handler.py` | Flask receiver with HeyRuby-Signature (HMAC-SHA256) verification |
-| `examples/typescript/` | Node/TypeScript: `text_to_video_seedance.ts`, `poll_result.ts` |
+| `examples/typescript/` | Node/TypeScript: `text_to_video_seedance.ts`, `poll_result.ts`, `video_upscaler.ts` |
 | `examples/mcp/` | MCP config for Claude Desktop and Cursor, plus a README |
 
 ## Run the examples
