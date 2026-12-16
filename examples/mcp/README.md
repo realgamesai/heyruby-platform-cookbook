@@ -33,7 +33,17 @@ For headless use add `--header "Authorization: Bearer $HEYRUBY_API_KEY"`.
 
 ## Tools
 
-list_models, get_model, quote, get_balance, generate_video, generate_image, get_request, wait_for_request, wait_for_requests, list_requests, cancel_request, create_upload_url, recommend_model, compare_models, extract_frame, list_apps, motion_transfer, stitch_videos, open_composer.
+list_models, get_model, quote, get_balance, generate_video, generate_image, get_request, wait_for_request, wait_for_requests, list_requests, cancel_request, create_upload_url, recommend_model, compare_models, extract_frame, list_apps, motion_transfer, stitch_videos, upscale_video, open_composer.
+
+## Upscale a video
+
+Ask your assistant: "Upscale https://example.com/clip.mp4 to 1080p with Proteus." It calls `upscale_video` with `video_url` (or `request_id` of one of your own videos), `model` (`TopazProteus` by default; `BytedanceVideoUpscaler` / `BytedanceVideoUpscalerPro` = the ByteDance Seedance Upscaler, no prompt) and `resolution` (`720p`, `1080p`, `2k`, `4k`; the Seedance Upscaler offers `1080p`, `2k` (its default) and `4k`). Always quote first with `quote_only: true` (free), then call again without it and `max_credits` set to the quote:
+
+```json
+{ "video_url": "https://example.com/clip.mp4", "model": "TopazProteus", "resolution": "1080p", "quote_only": true }
+```
+
+Use `wait_for_request` with the returned `request_id` to get the upscaled MP4. `list_apps` shows every model and its limits.
 
 ## Spend safety
 
