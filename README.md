@@ -71,10 +71,10 @@ The full, error-handling versions are in [`examples/`](examples/).
 
 ## Video Upscaler
 
-Upscale any video to 720p, 1080p, 2K or 4K with Topaz Labs models (Proteus, Starlight 2.7, Starlight Fast 3, Starlight Precise 2.6, Astra 2, Theia Detail, Theia Fidelity, Nyx). Audio is kept from the source. It is an app, so it uses `/apps/video-upscaler` instead of `/models/{model_id}/requests`:
+Upscale any video to 720p, 1080p, 2K or 4K with Topaz Labs models (Proteus, Starlight 2.7, Starlight Fast 3, Starlight Precise 2.6, Astra 2, Theia Detail, Theia Fidelity, Nyx) or the ByteDance Seedance Upscaler (`BytedanceVideoUpscaler`, and its slower pro tier `BytedanceVideoUpscalerPro`; tuned for AI video such as Seedance clips; 1080p, 2k or 4k, default 2k, no prompt, 30 fps output). Audio is kept from the source. It is an app, so it uses `/apps/video-upscaler` instead of `/models/{model_id}/requests`:
 
 - `GET /apps/video-upscaler`: models, limits and rules (no key needed).
-- `POST /apps/video-upscaler/quote`: exact price, free. Body: `video_url` (public https mp4, mov or webm, up to 50 MB) **or** `request_id` (one of your own completed video requests), plus `model` (default `TopazProteus`), `resolution` (`720p`, `1080p`, `2k`, `4k`; default `1080p`, never below the source) and, for `TopazAstra2` only, `prompt` (up to 500 characters).
+- `POST /apps/video-upscaler/quote`: exact price, free. Body: `video_url` (public https mp4, mov or webm, up to 50 MB) **or** `request_id` (one of your own completed video requests), plus `model` (default `TopazProteus`), `resolution` (`720p`, `1080p`, `2k`, `4k`; default `1080p`, or `2k` for the two Seedance Upscaler models, which have no `720p`; never below the source) and, for `TopazAstra2` only, `prompt` (up to 500 characters).
 - `POST /apps/video-upscaler/requests`: same body plus optional `max_credits`; answers `202` with `request_id`. Poll `/requests/{request_id}/status`, read `output.video.url` from `/requests/{request_id}` exactly like the other models.
 - Limits: 1 to 120 s, source up to 3840x2160 and 30 fps, at least 128 px on the short edge; `TopazNyx` upscales at most 2x.
 

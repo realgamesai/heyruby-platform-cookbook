@@ -1,4 +1,4 @@
-"""Upscale a video to 720p, 1080p, 2K or 4K with the HeyRuby Video Upscaler app (Topaz models).
+"""Upscale a video to 720p, 1080p, 2K or 4K with the HeyRuby Video Upscaler app (Topaz models or the ByteDance Seedance Upscaler).
 
 Usage:
     export HEYRUBY_API_KEY=your_key
@@ -6,6 +6,7 @@ Usage:
     python video_upscaler.py https://example.com/clip.mp4
     python video_upscaler.py req_8f2c4e1a9b7d --model TopazStarlight27 --resolution 2k
     python video_upscaler.py https://example.com/clip.mp4 --model TopazAstra2 --prompt "Keep faces natural"
+    python video_upscaler.py https://example.com/clip.mp4 --model BytedanceVideoUpscaler  # 2k by default
 
 The source is a public HTTPS video link (mp4, mov or webm, up to 50 MB) or the request_id of one
 of your own completed video requests. Audio is kept from the source. Price depends on the source
@@ -34,21 +35,28 @@ MODELS = (
     "TopazTheiaDetail",  # sharpens fine detail on clean footage
     "TopazTheiaFidelity",  # faithful, no over-sharpening
     "TopazNyx",  # denoise-focused, at most 2x the source short edge
+    "BytedanceVideoUpscaler",  # Seedance Upscaler by ByteDance, tuned for AI video; 1080p/2k/4k, default 2k, no prompt
+    "BytedanceVideoUpscalerPro",  # its slower pro tier (large-model restoration); 1080p/2k/4k, default 2k, no prompt
 )
 RESOLUTIONS = ("720p", "1080p", "2k", "4k")  # never below the source
+SEEDANCE_UPSCALERS = ("BytedanceVideoUpscaler", "BytedanceVideoUpscalerPro")  # no 720p, default 2k, 30 fps output
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Upscale a video with the HeyRuby Video Upscaler")
     parser.add_argument("source", help="public https video URL, or the request_id (req_...) of one of your videos")
     parser.add_argument("--model", default="TopazProteus", choices=MODELS)
-    parser.add_argument("--resolution", default="1080p", choices=RESOLUTIONS)
+    parser.add_argument("--resolution", choices=RESOLUTIONS, help="default 1080p (2k for the Seedance Upscaler models)")
     parser.add_argument("--prompt", help="optional guidance, TopazAstra2 only (max 500 characters)")
     args = parser.parse_args()
 
     api_key = os.environ.get("HEYRUBY_API_KEY")
     if not api_key:
         sys.exit("Set HEYRUBY_API_KEY first (create a key at https://platform.heyruby.studio/keys)")
+    if args.resolution is None:
+        args.resolution = "2k" if args.model in SEEDANCE_UPSCALERS else "1080p"
+    if args.model in SEEDANCE_UPSCALERS and (args.resolution == "720p" or args.prompt):
+        sys.exit("The Seedance Upscaler offers 1080p, 2k or 4k and takes no prompt")
     headers = {"Authorization": f"Key {api_key}"}
 
     # Send exactly one of video_url or request_id.

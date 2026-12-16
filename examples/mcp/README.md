@@ -37,7 +37,7 @@ list_models, get_model, quote, get_balance, generate_video, generate_image, get_
 
 ## Upscale a video
 
-Ask your assistant: "Upscale https://example.com/clip.mp4 to 1080p with Proteus." It calls `upscale_video` with `video_url` (or `request_id` of one of your own videos), `model` (`TopazProteus` by default) and `resolution` (`720p`, `1080p`, `2k`, `4k`). Always quote first with `quote_only: true` (free), then call again without it and `max_credits` set to the quote:
+Ask your assistant: "Upscale https://example.com/clip.mp4 to 1080p with Proteus." It calls `upscale_video` with `video_url` (or `request_id` of one of your own videos), `model` (`TopazProteus` by default; `BytedanceVideoUpscaler` / `BytedanceVideoUpscalerPro` = the ByteDance Seedance Upscaler, no prompt) and `resolution` (`720p`, `1080p`, `2k`, `4k`; the Seedance Upscaler offers `1080p`, `2k` (its default) and `4k`). Always quote first with `quote_only: true` (free), then call again without it and `max_credits` set to the quote:
 
 ```json
 { "video_url": "https://example.com/clip.mp4", "model": "TopazProteus", "resolution": "1080p", "quote_only": true }
